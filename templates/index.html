@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CropSense — AI Yield Forecasting</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="container header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2C6 2 3 8 3 13c0 2.5 1.5 5 3 7"/>
+          <path d="M12 2c6 0 9 6 9 11 0 2.5-1.5 5-3 7"/>
+          <path d="M12 22V9"/><path d="M7 13l5-4 5 4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">Crop<span>Sense</span></div>
+        <div class="logo-sub">AI Yield Forecasting</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="model-status" id="modelStatus">
+        <span class="status-dot"></span>
+        <span id="modelStatusText">Loading...</span>
+      </div>
+      <button class="upload-btn" onclick="document.getElementById('csvUpload').click()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import CSV
+      </button>
+      <input type="file" id="csvUpload" accept=".csv" style="display:none" onchange="handleCSVUpload(this)">
+    </div>
+  </div>
+</header>
+
+<!-- UPLOAD PROGRESS BAR -->
+<div class="upload-bar" id="uploadBar">
+  <div class="upload-bar-fill" id="uploadBarFill"></div>
+</div>
+
+<main class="container">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow"><span class="pulse-dot"></span>Supply Chain Intelligence · Real ML</div>
+    <h1>Accurate yield forecasting<br>for <em>smarter supply chains</em></h1>
+    <p>Complex environmental factors — rainfall, soil chemistry, temperature variance — make crop yield prediction challenging. CropSense uses trained ensemble models to cut through this complexity and give supply chain planners reliable harvest forecasts.</p>
+    <div class="hero-stats" id="heroStats">
+      <div class="stat"><span class="sn" id="st-samples">—</span><span class="sl">Training Samples</span></div>
+      <div class="stat"><span class="sn" id="st-crops">—</span><span class="sl">Crop Types</span></div>
+      <div class="stat"><span class="sn" id="st-r2">—</span><span class="sl">RF R² Score</span></div>
+      <div class="stat"><span class="sn" id="st-mae">—</span><span class="sl">MAE (t/ha)</span></div>
+    </div>
+  </section>
+
+  <!-- SUPPLY CHAIN ADVISORY BANNER -->
+  <div class="advisory-banner" id="advisoryBanner" style="display:none">
+    <div class="advisory-icon" id="advisoryIcon">📦</div>
+    <div class="advisory-body">
+      <div class="advisory-title" id="advisoryTitle">Supply Chain Advisory</div>
+      <div class="advisory-msg" id="advisoryMsg">Run a prediction to see supply chain insights.</div>
+    </div>
+    <div class="advisory-gap" id="advisoryGap"></div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- INPUT PANEL -->
+    <div class="card" id="inputCard">
+      <div class="card-header">
+        <div class="card-icon ci-green">🌱</div>
+        <div>
+          <div class="card-title">Field Parameters</div>
+          <div class="card-sub">Kaggle crop recommendation features</div>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <div class="form-group">
+          <label class="form-label">Crop Type</label>
+          <select id="cropSelect" onchange="onCropChange()">
+            <option value="">— Select crop —</option>
+          </select>
+        </div>
+
+        <!-- Model Selector -->
+        <div class="model-tabs">
+          <button class="mtab active" data-model="rf" onclick="selectModel(this)">
+            <span class="mtab-dot" style="background:#3B7A57"></span>Random Forest
+          </button>
+          <button class="mtab" data-model="gb" onclick="selectModel(this)">
+            <span class="mtab-dot" style="background:#D4A843"></span>Grad. Boost
+          </button>
+          <button class="mtab" data-model="lr" onclick="selectModel(this)">
+            <span class="mtab-dot" style="background:#8B6914"></span>Ridge Reg.
+          </button>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="form-group">
+            <label class="form-label">Nitrogen (N) <span class="fval" id="vN">60</span> kg/ha</label>
+            <input type="range" id="sN" min="0" max="200" value="60" oninput="sl(this,'vN')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phosphorus (P) <span class="fval" id="vP">40</span> kg/ha</label>
+            <input type="range" id="sP" min="0" max="145" value="40" oninput="sl(this,'vP')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Potassium (K) <span class="fval" id="vK">40</span> kg/ha</label>
+            <input type="range" id="sK" min="0" max="210" value="40" oninput="sl(this,'vK')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Temperature <span class="fval" id="vT">24</span> °C</label>
+            <input type="range" id="sT" min="5" max="45" value="24" oninput="sl(this,'vT')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Humidity <span class="fval" id="vH">72</span> %</label>
+            <input type="range" id="sH" min="10" max="100" value="72" oninput="sl(this,'vH')">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Soil pH <span class="fval" id="vPH">6.5</span></label>
+            <input type="range" id="sPH" min="35" max="90" value="65" oninput="sl(this,'vPH',true)">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Rainfall <span class="fval" id="vR">950</span> mm</label>
+            <input type="range" id="sR" min="20" max="3000" value="950" oninput="sl(this,'vR')">
+          </div>
+        </div>
+
+        <button class="predict-btn" id="predictBtn" onclick="runPredict()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Predict Yield
+        </button>
+
+      </div>
+    </div>
+
+    <!-- RESULT PANEL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon ci-wheat">🌾</div>
+        <div>
+          <div class="card-title">Prediction Output</div>
+          <div class="card-sub">Trained model results</div>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <!-- Big yield display -->
+        <div class="result-box" id="resultBox">
+          <div class="result-placeholder" id="resultPlaceholder">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.3"><path d="M12 2C6 2 3 8 3 13c0 2.5 1.5 5 3 7"/><path d="M12 2c6 0 9 6 9 11 0 2.5-1.5 5-3 7"/><path d="M12 22V9"/></svg>
+            <span>Select a crop and click Predict</span>
+          </div>
+          <div class="result-main" id="resultMain" style="display:none">
+            <div class="result-yield" id="resultYield">0.000</div>
+            <div class="result-unit">tonnes / hectare</div>
+            <div class="result-conf">
+              <span>Model confidence</span>
+              <div class="conf-track"><div class="conf-fill" id="confFill"></div></div>
+              <span id="confPct" class="conf-pct">—</span>
+            </div>
+            <div class="result-range" id="resultRange"></div>
+          </div>
+        </div>
+
+        <!-- 3-model comparison -->
+        <div class="section-label" style="margin-top:18px">All models</div>
+        <div id="modelComp">
+          <div class="comp-placeholder">Predictions will appear here.</div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="section-label" style="margin-top:16px">Active model metrics</div>
+        <div class="metrics-row">
+          <div class="metric-box"><span class="metric-val" id="mR2">—</span><div class="metric-lbl">R²</div></div>
+          <div class="metric-box"><span class="metric-val" id="mMAE">—</span><div class="metric-lbl">MAE t/ha</div></div>
+          <div class="metric-box"><span class="metric-val" id="mRMSE">—</span><div class="metric-lbl">RMSE</div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CHART (full width) -->
+    <div class="card full-card">
+      <div class="card-header">
+        <div class="card-icon ci-blue">📊</div>
+        <div><div class="card-title">Data Insights</div><div class="card-sub">Dataset & model analysis</div></div>
+        <div class="chart-tabs">
+          <button class="ctab active" onclick="switchChart('yield',this)">Avg Yield</button>
+          <button class="ctab" onclick="switchChart('fi',this)">Feature Importance</button>
+          <button class="ctab" onclick="switchChart('models',this)">Model R²</button>
+          <button class="ctab" onclick="switchChart('history',this)">My Runs</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- SUPPLY CHAIN PANEL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon ci-orange">🏭</div>
+        <div><div class="card-title">Supply Chain Planner</div><div class="card-sub">Forecasting & procurement insights</div></div>
+      </div>
+      <div class="card-body">
+        <div id="scPanel">
+          <div class="sc-empty">Run a prediction to generate supply chain analysis.</div>
+        </div>
+        <div class="sc-form">
+          <div class="form-group" style="margin-top:14px">
+            <label class="form-label">Farm area (hectares) <span class="fval" id="vArea">100</span></label>
+            <input type="range" id="sArea" min="1" max="1000" value="100" oninput="sl(this,'vArea');updateSCCalc()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Market price ($/tonne) <span class="fval" id="vPrice">300</span></label>
+            <input type="range" id="sPrice" min="50" max="2000" value="300" oninput="sl(this,'vPrice');updateSCCalc()">
+          </div>
+          <div id="scCalc" class="sc-calc" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY PANEL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon ci-red">📋</div>
+        <div><div class="card-title">Prediction History</div><div class="card-sub">This session's forecasts</div></div>
+        <button class="clear-btn" onclick="clearHistory()">Clear</button>
+      </div>
+      <div class="card-body" style="padding-top:6px">
+        <div class="history-list" id="historyList">
+          <div class="empty-msg">No predictions yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRAINING INFO -->
+    <div class="card full-card">
+      <div class="card-header">
+        <div class="card-icon ci-purple">🧠</div>
+        <div><div class="card-title">ML Pipeline &amp; Dataset Info</div><div class="card-sub">How the model was trained</div></div>
+      </div>
+      <div class="card-body">
+        <div class="pipeline-grid" id="pipelineGrid">
+          <div class="pipe-step"><div class="pipe-num">01</div><div class="pipe-title">Data Ingestion</div><div class="pipe-desc">CSV upload → column validation → yield derivation from agronomic baselines</div></div>
+          <div class="pipe-step"><div class="pipe-num">02</div><div class="pipe-title">Feature Engineering</div><div class="pipe-desc">N, P, K, temperature, humidity, pH, rainfall + LabelEncoded crop type → 8 features</div></div>
+          <div class="pipe-step"><div class="pipe-num">03</div><div class="pipe-title">Model Training</div><div class="pipe-desc">80/20 stratified split · RF(300 trees) · GradientBoost(300, lr=0.06) · Ridge(α=10)</div></div>
+          <div class="pipe-step"><div class="pipe-num">04</div><div class="pipe-title">Evaluation</div><div class="pipe-desc">R², MAE, RMSE on held-out test set · RF confidence via tree variance</div></div>
+          <div class="pipe-step"><div class="pipe-num">05</div><div class="pipe-title">Inference</div><div class="pipe-desc">Real-time prediction with confidence interval · supply chain advisory generation</div></div>
+          <div class="pipe-step"><div class="pipe-num">06</div><div class="pipe-title">Retraining</div><div class="pipe-desc">Drop a new CSV → models retrain automatically · all metrics refresh live</div></div>
+        </div>
+        <div class="train-stats" id="trainStats">Loading training statistics...</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>CropSense — Supervised ML Demo</span>
+    <span>Random Forest · Gradient Boosting · Ridge Regression</span>
+    <span>Academic / Educational Use</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

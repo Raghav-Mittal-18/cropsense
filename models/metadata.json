@@ -1,0 +1,215 @@
+{
+  "metrics": {
+    "Random Forest": {
+      "mae": 0.3315,
+      "rmse": 0.5615,
+      "r2": 0.9955
+    },
+    "Gradient Boosting": {
+      "mae": 0.1199,
+      "rmse": 0.2306,
+      "r2": 0.9992
+    },
+    "Ridge Regression": {
+      "mae": 4.0654,
+      "rmse": 5.0371,
+      "r2": 0.6351
+    }
+  },
+  "feature_importance": {
+    "n": 0.0184,
+    "p": 0.0589,
+    "k": 0.8035,
+    "temperature": 0.0156,
+    "humidity": 0.0212,
+    "ph": 0.0235,
+    "rainfall": 0.0367,
+    "crop_enc": 0.0221
+  },
+  "features": [
+    "n",
+    "p",
+    "k",
+    "temperature",
+    "humidity",
+    "ph",
+    "rainfall",
+    "crop_enc"
+  ],
+  "crop_classes": [
+    "apple",
+    "banana",
+    "blackgram",
+    "chickpea",
+    "coconut",
+    "coffee",
+    "cotton",
+    "grapes",
+    "jute",
+    "kidneybeans",
+    "lentil",
+    "maize",
+    "mango",
+    "mothbeans",
+    "mungbean",
+    "orange",
+    "papaya",
+    "pigeonpeas",
+    "pomegranate",
+    "rice",
+    "wheat"
+  ],
+  "crop_stats": {
+    "apple": {
+      "mean": 12.06,
+      "std": 0.115,
+      "min": 11.918,
+      "max": 12.232,
+      "count": 5
+    },
+    "banana": {
+      "mean": 31.731,
+      "std": 0.255,
+      "min": 31.294,
+      "max": 31.914,
+      "count": 5
+    },
+    "blackgram": {
+      "mean": 0.654,
+      "std": 0.017,
+      "min": 0.628,
+      "max": 0.675,
+      "count": 5
+    },
+    "chickpea": {
+      "mean": 0.926,
+      "std": 0.018,
+      "min": 0.9,
+      "max": 0.949,
+      "count": 5
+    },
+    "coconut": {
+      "mean": 7.057,
+      "std": 0.088,
+      "min": 6.952,
+      "max": 7.162,
+      "count": 5
+    },
+    "coffee": {
+      "mean": 1.364,
+      "std": 0.015,
+      "min": 1.34,
+      "max": 1.381,
+      "count": 5
+    },
+    "cotton": {
+      "mean": 2.057,
+      "std": 0.022,
+      "min": 2.038,
+      "max": 2.093,
+      "count": 5
+    },
+    "grapes": {
+      "mean": 9.974,
+      "std": 0.188,
+      "min": 9.674,
+      "max": 10.163,
+      "count": 5
+    },
+    "jute": {
+      "mean": 2.348,
+      "std": 0.028,
+      "min": 2.317,
+      "max": 2.392,
+      "count": 5
+    },
+    "kidneybeans": {
+      "mean": 1.061,
+      "std": 0.015,
+      "min": 1.035,
+      "max": 1.073,
+      "count": 5
+    },
+    "lentil": {
+      "mean": 0.647,
+      "std": 0.013,
+      "min": 0.626,
+      "max": 0.659,
+      "count": 5
+    },
+    "maize": {
+      "mean": 3.747,
+      "std": 0.128,
+      "min": 3.596,
+      "max": 4.018,
+      "count": 10
+    },
+    "mango": {
+      "mean": 4.138,
+      "std": 0.076,
+      "min": 4.005,
+      "max": 4.183,
+      "count": 5
+    },
+    "mothbeans": {
+      "mean": 0.494,
+      "std": 0.007,
+      "min": 0.485,
+      "max": 0.502,
+      "count": 5
+    },
+    "mungbean": {
+      "mean": 0.599,
+      "std": 0.025,
+      "min": 0.58,
+      "max": 0.64,
+      "count": 5
+    },
+    "orange": {
+      "mean": 18.72,
+      "std": 0.462,
+      "min": 18.143,
+      "max": 19.228,
+      "count": 5
+    },
+    "papaya": {
+      "mean": 26.838,
+      "std": 0.413,
+      "min": 26.327,
+      "max": 27.238,
+      "count": 5
+    },
+    "pigeonpeas": {
+      "mean": 0.749,
+      "std": 0.018,
+      "min": 0.731,
+      "max": 0.774,
+      "count": 5
+    },
+    "pomegranate": {
+      "mean": 3.859,
+      "std": 0.108,
+      "min": 3.695,
+      "max": 3.95,
+      "count": 5
+    },
+    "rice": {
+      "mean": 2.711,
+      "std": 0.092,
+      "min": 2.544,
+      "max": 2.818,
+      "count": 10
+    },
+    "wheat": {
+      "mean": 1.276,
+      "std": 0.043,
+      "min": 1.211,
+      "max": 1.36,
+      "count": 10
+    }
+  },
+  "dataset_size": 120,
+  "train_size": 96,
+  "test_size": 24,
+  "n_crops": 21
+}
